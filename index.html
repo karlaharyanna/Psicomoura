@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsicoMotor — Controle Terapêutico</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sage: #5C7A6E;
+  --sage-light: #8BA89E;
+  --sage-pale: #EEF3F1;
+  --sage-mid: #D4E3DF;
+  --terra: #C4784A;
+  --terra-light: #E8A882;
+  --terra-pale: #FBF0E9;
+  --ink: #1C2B26;
+  --ink-mid: #3D5249;
+  --muted: #7A9189;
+  --border: #D0DDD9;
+  --surface: #F7FAF9;
+  --white: #FFFFFF;
+  --warn: #E07A5F;
+  --warn-pale: #FDEEE9;
+  --success: #4A9068;
+  --success-pale: #E8F5EE;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow: 0 2px 16px rgba(28,43,38,.07);
+  --shadow-md: 0 4px 32px rgba(28,43,38,.11);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── LAYOUT ─────────────────────── */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 240px;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.logo-mark {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: -.3px;
+}
+
+.logo-mark span { color: var(--terra-light); }
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--sage-light);
+  font-size: 13.5px;
+  font-weight: 400;
+  transition: background .15s, color .15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.active { background: rgba(92,122,110,.25); color: #fff; font-weight: 500; }
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: .8; }
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid rgba(255,255,255,.06);
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.main {
+  margin-left: 240px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+.content { padding: 32px; flex: 1; }
+
+/* ── COMPONENTES ─────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all .15s;
+  font-family: inherit;
+  line-height: 1;
+}
+
+.btn-primary {
+  background: var(--sage);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--ink-mid); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink-mid);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover { background: var(--sage-pale); border-color: var(--sage-light); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  padding: 7px 12px;
+}
+.btn-ghost:hover { background: var(--sage-pale); color: var(--ink); }
+
+.btn-danger {
+  background: var(--warn-pale);
+  color: var(--warn);
+  border: 1px solid #f0c0b0;
+}
+.btn-danger:hover { background: var(--warn); color: #fff; }
+
+.btn-sm { padding: 6px 13px; font-size: 12.5px; }
+.btn svg { width: 15px; height: 15px; }
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--sage-pale);
+}
+
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.tag-sage { background: var(--sage-pale); color: var(--sage); }
+.tag-terra { background: var(--terra-pale); color: var(--terra); }
+.tag-warn { background: var(--warn-pale); color: var(--warn); }
+.tag-success { background: var(--success-pale); color: var(--success); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 7px;
+}
+
+/* ── FORM ─────────────────────────── */
+.form-grid { display: grid; gap: 16px; }
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.form-input, .form-select, .form-textarea {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  width: 100%;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--sage);
+  box-shadow: 0 0 0 3px rgba(92,122,110,.12);
+}
+
+.form-textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+/* Radio / Checkbox group */
+.radio-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.radio-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-mid);
+  transition: all .15s;
+  user-select: none;
+  background: var(--white);
+}
+
+.radio-opt:hover { border-color: var(--sage-light); background: var(--sage-pale); }
+.radio-opt.selected { background: var(--sage); color: #fff; border-color: var(--sage); }
+.radio-opt input { display: none; }
+
+.sim-nao {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.sim-nao .radio-opt { min-width: 60px; justify-content: center; }
+
+/* ── SEÇÕES DA FICHA ───────────────── */
+.ficha-section {
+  margin-bottom: 28px;
+}
+
+.ficha-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--sage-pale);
+  border-radius: 10px;
+  margin-bottom: 18px;
+  border-left: 4px solid var(--sage);
+}
+
+.ficha-section-header svg { width: 17px; height: 17px; color: var(--sage); flex-shrink: 0; }
+.ficha-section-header h3 { font-size: 13px; font-weight: 600; color: var(--ink-mid); letter-spacing: .03em; text-transform: uppercase; }
+
+/* ── LISTA PACIENTES ───────────────── */
+.patient-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.patient-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 20px;
+  cursor: pointer;
+  transition: box-shadow .15s, border-color .15s, transform .1s;
+  position: relative;
+  overflow: hidden;
+}
+
+.patient-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--sage-light);
+  transform: translateY(-1px);
+}
+
+.patient-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sage), var(--sage-light));
+}
+
+.patient-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--sage-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: var(--sage);
+  margin-bottom: 12px;
+}
+
+.patient-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.patient-diag {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.patient-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ── DASHBOARD STATS ───────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  opacity: .07;
+}
+
+.stat-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.stat-icon svg { width: 18px; height: 18px; }
+.stat-icon.sage { background: var(--sage-pale); color: var(--sage); }
+.stat-icon.terra { background: var(--terra-pale); color: var(--terra); }
+.stat-icon.warn { background: var(--warn-pale); color: var(--warn); }
+.stat-icon.success { background: var(--success-pale); color: var(--success); }
+
+.stat-value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label { font-size: 12.5px; color: var(--muted); }
+
+/* ── SEARCH ───────────────── */
+.search-wrap { position: relative; }
+.search-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px; height: 16px;
+  color: var(--muted);
+}
+
+.search-input {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 13px 9px 38px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+  width: 280px;
+  transition: border-color .15s;
+}
+
+.search-input:focus { border-color: var(--sage); }
+
+/* ── MODAL ─────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,43,38,.45);
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 860px;
+  box-shadow: var(--shadow-md);
+  animation: slideUp .25s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--ink); }
+.modal-body { padding: 28px; max-height: 75vh; overflow-y: auto; }
+.modal-footer {
+  padding: 16px 28px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* ── SESSÕES ──────────────── */
+.sessao-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.sessao-date {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.sessao-evolucao {
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* ── TABS ─────────────────── */
+.tabs { display: flex; gap: 4px; background: var(--sage-pale); padding: 4px; border-radius: 10px; margin-bottom: 24px; }
+.tab-btn {
+  flex: 1;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all .15s;
+}
+.tab-btn.active { background: var(--white); color: var(--ink); box-shadow: var(--shadow); }
+
+/* ── UTIL ─────────────────── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+.text-muted { color: var(--muted); }
+.text-sm { font-size: 12px; }
+.flex { display: flex; }
+.gap-2 { gap: 8px; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+.empty-state svg { width: 40px; height: 40px; opacity: .3; margin: 0 auto 12px; display: block; }
+.empty-state p { font-size: 14px; }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  z-index: 999;
+  box-shadow: var(--shadow-md);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all .25s;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--warn); }
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: var(--muted);
+  gap: 10px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--sage);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inline-field .form-label { margin: 0; white-space: nowrap; }
+
+.detail-view { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.detail-row { padding: 10px 14px; background: var(--surface); border-radius: 8px; }
+.detail-row .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+.detail-row .value { font-size: 13.5px; color: var(--ink); font-weight: 500; }
+.detail-row.full { grid-column: 1 / -1; }
+
+.sim-nao-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sim-nao-display.sim { color: var(--success); }
+.sim-nao-display.nao { color: var(--warn); }
+
+/* Responsivo mínimo */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid-4 { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .sidebar { width: 200px; }
+  .main { margin-left: 200px; }
+  .content { padding: 16px; }
+  .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">Psico<span>Motor</span></div>
+      <div class="logo-sub">Controle Terapêutico</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('pacientes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Pacientes
+      </button>
+      <button class="nav-item" onclick="showPage('sessoes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Sessões
+      </button>
+      <button class="nav-item" onclick="showPage('devolutivas')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Devolutivas
+      </button>
+    </nav>
+    <div class="sidebar-footer">v1.0 — Psicomotricidade</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions" id="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('nova-ficha')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova Ficha
+        </button>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <!-- Conteúdo dinâmico -->
+    </div>
+  </main>
+</div>
+
+<!-- ── MODAL FICHA ─────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-ficha">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-ficha-title">Nova Ficha de Avaliação</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-ficha')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-ficha-body">
+      <!-- Formulário gerado via JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-ficha')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarPaciente()" id="btn-salvar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Salvar Ficha
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL DETALHES PACIENTE ─────────────────────── -->
+<div class="modal-overlay" id="modal-paciente">
+  <div class="modal" style="max-width:960px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-pac-nome">—</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px" id="modal-pac-diag">—</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-outline btn-sm" onclick="editarPaciente()" id="btn-editar-pac">✏️ Editar</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-paciente')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-pac-body" style="max-height:80vh">
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL SESSÃO ─────────────────────────────────── -->
+<div class="modal-overlay" id="modal-sessao">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <div class="modal-title">Registrar Sessão</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-sessao')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2" style="gap:14px">
+        <div class="form-group">
+          <label class="form-label">Paciente</label>
+          <select class="form-select" id="sessao-paciente"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data da Sessão</label>
+          <input type="date" class="form-input" id="sessao-data">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duração (min)</label>
+          <input type="number" class="form-input" id="sessao-duracao" value="50">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" id="sessao-tipo">
+            <option value="individual">Individual</option>
+            <option value="grupo">Grupo</option>
+            <option value="avaliação">Avaliação</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Atividades Realizadas</label>
+          <textarea class="form-textarea" id="sessao-atividades" placeholder="Descreva as atividades..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Evolução / Observações</label>
+          <textarea class="form-textarea" id="sessao-evolucao" placeholder="Como a criança evoluiu nesta sessão..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Comportamento</label>
+          <textarea class="form-textarea" id="sessao-comportamento" placeholder="Comportamento observado..." style="min-height:70px"></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Objetivos para Próxima Sessão</label>
+          <textarea class="form-textarea" id="sessao-proxima" placeholder="Metas e objetivos..." style="min-height:70px"></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Profissional</label>
+          <input type="text" class="form-input" id="sessao-profissional" placeholder="Nome do profissional">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-sessao')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarSessao()">Salvar Sessão</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL DEVOLUTIVA ────────────────────────────── -->
+<div class="modal-overlay" id="modal-devolutiva">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <div class="modal-title">Registrar Devolutiva / Relatório</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-devolutiva')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2" style="gap:14px">
+        <div class="form-group">
+          <label class="form-label">Paciente</label>
+          <select class="form-select" id="dev-paciente"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data</label>
+          <input type="date" class="form-input" id="dev-data">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" id="dev-tipo">
+            <option value="devolutiva">Devolutiva (3 meses)</option>
+            <option value="relatorio">Relatório (6 meses)</option>
+            <option value="reuniao">Reunião com responsável</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profissional</label>
+          <input type="text" class="form-input" id="dev-profissional" placeholder="Nome">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Conteúdo</label>
+          <textarea class="form-textarea" id="dev-conteudo" style="min-height:160px" placeholder="Registre os pontos abordados, evolução do paciente, orientações dadas..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-devolutiva')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarDevolutiva()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIGURAÇÃO
+// ══════════════════════════════════════════
+const API = 'http://localhost:3001/api';
+
+let currentPage = 'dashboard';
+let editingId = null;
+let pacientes = [];
+
+// ══════════════════════════════════════════
+// UTILITÁRIOS
+// ══════════════════════════════════════════
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  setTimeout(() => el.className = 'toast', 2800);
+}
+
+function openModal(id) {
+  document.getElementById('modal-' + id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'modal-ficha') { editingId = null; }
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('pt-BR');
+}
+
+function calcIdade(dn) {
+  if (!dn) return '—';
+  const hoje = new Date();
+  const nasc = new Date(dn);
+  let anos = hoje.getFullYear() - nasc.getFullYear();
+  const m = hoje.getMonth() - nasc.getMonth();
+  if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) anos--;
+  return anos + ' anos';
+}
+
+function iniciais(nome) {
+  if (!nome) return '?';
+  const p = nome.trim().split(' ');
+  return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
+}
+
+function simNao(val, textoExtra = '') {
+  if (val === null || val === undefined) return '<span class="text-muted">—</span>';
+  const cls = val ? 'sim' : 'nao';
+  const txt = val ? '✓ Sim' : '✗ Não';
+  return `<span class="sim-nao-display ${cls}">${txt}${textoExtra ? ' — ' + textoExtra : ''}</span>`;
+}
+
+async function apiFetch(path, opts = {}) {
+  try {
+    const r = await fetch(API + path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...opts
+    });
+    if (!r.ok) throw new Error((await r.json()).error || r.statusText);
+    return await r.json();
+  } catch (e) {
+    toast('Erro: ' + e.message, 'error');
+    throw e;
+  }
+}
+
+// ══════════════════════════════════════════
+// NAVEGAÇÃO
+// ══════════════════════════════════════════
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+
+  const titles = {
+    dashboard: 'Dashboard',
+    pacientes: 'Pacientes',
+    sessoes: 'Sessões',
+    devolutivas: 'Devolutivas'
+  };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+
+  const pages = { dashboard: renderDashboard, pacientes: renderPacientes, sessoes: renderSessoes, devolutivas: renderDevolutivas };
+  if (pages[page]) pages[page]();
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+async function renderDashboard() {
+  const el = document.getElementById('content');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div> Carregando...</div>';
+  try {
+    const data = await apiFetch('/dashboard');
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon sage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div class="stat-value">${data.total_pacientes}</div>
+          <div class="stat-label">Total de Pacientes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-value">${data.pacientes_ativos}</div>
+          <div class="stat-label">Pacientes Ativos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon terra">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="stat-value">${data.sessoes_mes}</div>
+          <div class="stat-label">Sessões este Mês</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="stat-value">${data.proximas_devolutivas.length}</div>
+          <div class="stat-label">Devolutivas Pendentes</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="section-title">Devolutivas Pendentes</div>
+          <span class="tag tag-warn">⚑ Atenção necessária</span>
+        </div>
+        ${data.proximas_devolutivas.length === 0
+          ? '<div class="empty-state"><p>Nenhuma devolutiva pendente 🎉</p></div>'
+          : `<div style="display:flex;flex-direction:column;gap:10px">
+              ${data.proximas_devolutivas.map(p => `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--warn-pale);border-radius:10px;border:1px solid #f0c0b0">
+                  <div>
+                    <div style="font-weight:500;font-size:14px">${p.nome}</div>
+                    <div style="font-size:12px;color:var(--muted)">
+                      ${p.ultima_devolutiva ? 'Última: ' + formatDate(p.ultima_devolutiva) + ' (' + p.dias_sem_devolutiva + ' dias)' : 'Nunca realizada'}
+                    </div>
+                  </div>
+                  <span class="tag tag-warn">Pendente</span>
+                </div>
+              `).join('')}
+             </div>`
+        }
+      </div>
+
+      <div style="margin-top:20px;padding:16px 20px;background:var(--sage-pale);border-radius:12px;border-left:4px solid var(--sage)">
+        <div style="font-weight:600;font-size:13px;color:var(--sage);margin-bottom:6px">📋 Avisos Importantes</div>
+        <ul style="font-size:13px;color:var(--ink-mid);line-height:2;list-style:none;padding:0">
+          <li>🔗 Fase de vinculação — respeite o tempo de adaptação de cada criança</li>
+          <li>🐜 Trabalho de formiguinha — pequenos avanços são conquistas</li>
+          <li>📆 Devolutivas a cada 3 meses e relatórios a cada 6 meses</li>
+          <li>💬 Chamar para conversar sempre que necessário</li>
+          <li>🤝 Trabalho em conjunto com família e escola</li>
+        </ul>
+      </div>
+    `;
+  } catch (e) {}
+}
+
+// ══════════════════════════════════════════
+// PACIENTES
+// ══════════════════════════════════════════
+async function renderPacientes(search = '') {
+  const el = document.getElementById('content');
+  el.innerHTML = `
+    <div style="display:flex;gap:12px;margin-bottom:24px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="search-pac" placeholder="Buscar paciente..." oninput="renderPacientes(this.value)" value="${search}">
+      </div>
+      <button class="btn btn-primary" onclick="openModal('nova-ficha');abrirFormFicha()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nova Ficha
+      </button>
+    </div>
+    <div id="pac-grid" class="patient-grid">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  `;
+  try {
+    const q = search ? '?search=' + encodeURIComponent(search) : '';
+    pacientes = await apiFetch('/pacientes' + q);
+    const grid = document.getElementById('pac-grid');
+    if (pacientes.length === 0) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>Nenhum paciente encontrado</p></div>';
+      return;
+    }
+    grid.innerHTML = pacientes.map(p => `
+      <div class="patient-card" onclick="verPaciente(${p.id})">
+        <div class="patient-avatar">${iniciais(p.nome)}</div>
+        <div class="patient-name">${p.nome}</div>
+        <div class="patient-diag">${p.diagnostico || 'Sem diagnóstico'}</div>
+        <div class="patient-meta">
+          <span class="tag ${p.status === 'ativo' ? 'tag-success' : 'tag-warn'}">${p.status === 'ativo' ? '● Ativo' : '● Inativo'}</span>
+          <span class="tag tag-sage">${formatDate(p.data_nascimento)}</span>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {}
+}
+
+// ══════════════════════════════════════════
+// VER PACIENTE (DETALHES + ABAS)
+// ══════════════════════════════════════════
+async function verPaciente(id) {
+  try {
+    const [p, sessoes, devs] = await Promise.all([
+      apiFetch('/pacientes/' + id),
+      apiFetch('/pacientes/' + id + '/sessoes'),
+      apiFetch('/pacientes/' + id + '/devolutivas')
+    ]);
+
+    document.getElementById('modal-pac-nome').textContent = p.nome;
+    document.getElementById('modal-pac-diag').textContent = p.diagnostico || 'Sem diagnóstico';
+    document.getElementById('btn-editar-pac').onclick = () => { closeModal('modal-paciente'); abrirFormFicha(p); };
+
+    const body = document.getElementById('modal-pac-body');
+
+    body.innerHTML = `
+      <div class="tabs" id="pac-tabs">
+        <button class="tab-btn active" onclick="showTab('ficha', this)">📋 Ficha</button>
+        <button class="tab-btn" onclick="showTab('sessoes', this)">📝 Sessões (${sessoes.length})</button>
+        <button class="tab-btn" onclick="showTab('devolutivas', this)">💬 Devolutivas (${devs.length})</button>
+      </div>
+
+      <div id="tab-ficha">${renderFichaDetalhe(p)}</div>
+
+      <div id="tab-sessoes" style="display:none">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+          <button class="btn btn-primary btn-sm" onclick="abrirModalSessao(${id})">+ Nova Sessão</button>
+        </div>
+        ${sessoes.length === 0
+          ? '<div class="empty-state"><p>Nenhuma sessão registrada</p></div>'
+          : sessoes.map(s => `
+            <div class="sessao-item">
+              <div class="sessao-date">
+                ${formatDate(s.data_sessao)} — ${s.tipo_sessao} — ${s.duracao_minutos} min
+                ${s.profissional ? ' | ' + s.profissional : ''}
+              </div>
+              ${s.atividades ? `<div style="font-size:12px;color:var(--muted);margin-bottom:4px"><strong>Atividades:</strong> ${s.atividades}</div>` : ''}
+              ${s.evolucao ? `<div class="sessao-evolucao">${s.evolucao}</div>` : ''}
+              ${s.comportamento ? `<div style="font-size:12px;color:var(--muted);margin-top:4px"><strong>Comportamento:</strong> ${s.comportamento}</div>` : ''}
+              ${s.objetivos_proxima ? `<div style="font-size:12px;color:var(--sage);margin-top:4px"><strong>Próxima sessão:</strong> ${s.objetivos_proxima}</div>` : ''}
+              <button class="btn btn-danger btn-sm" style="margin-top:10px" onclick="deletarSessao(${s.id}, ${id})">🗑 Remover</button>
+            </div>
+          `).join('')
+        }
+      </div>
+
+      <div id="tab-devolutivas" style="display:none">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+          <button class="btn btn-primary btn-sm" onclick="abrirModalDevolutiva(${id})">+ Registrar Devolutiva</button>
+        </div>
+        ${devs.length === 0
+          ? '<div class="empty-state"><p>Nenhuma devolutiva registrada</p></div>'
+          : devs.map(d => `
+            <div class="sessao-item">
+              <div class="sessao-date">
+                ${formatDate(d.data_devolutiva)} — <span class="tag tag-${d.tipo === 'relatorio' ? 'terra' : 'sage'}">${d.tipo}</span>
+                ${d.profissional ? ' | ' + d.profissional : ''}
+              </div>
+              <div class="sessao-evolucao" style="margin-top:8px">${d.conteudo || '—'}</div>
+            </div>
+          `).join('')
+        }
+      </div>
+    `;
+
+    openModal('paciente');
+  } catch (e) {}
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('#pac-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['ficha', 'sessoes', 'devolutivas'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+function renderFichaDetalhe(p) {
+  const campo = (label, val, full = false) => `
+    <div class="detail-row ${full ? 'full' : ''}">
+      <div class="label">${label}</div>
+      <div class="value">${val || '—'}</div>
+    </div>`;
+
+  const bool = (label, val, extra = '', full = false) => `
+    <div class="detail-row ${full ? 'full' : ''}">
+      <div class="label">${label}</div>
+      <div class="value">${simNao(val, extra)}</div>
+    </div>`;
+
+  const sec = (title, icon, content) => `
+    <div class="ficha-section">
+      <div class="ficha-section-header">
+        ${icon}
+        <h3>${title}</h3>
+      </div>
+      <div class="detail-view">${content}</div>
+    </div>`;
+
+  return `
+    ${sec('Identificação', iconSVG('user'), `
+      ${campo('Nome', p.nome)}
+      ${campo('Data de Nascimento', formatDate(p.data_nascimento))}
+      ${campo('Sexo', p.sexo === 'F' ? 'Feminino' : p.sexo === 'M' ? 'Masculino' : '—')}
+      ${campo('Idade', p.idade || calcIdade(p.data_nascimento))}
+      ${campo('Peso', p.peso)}
+      ${campo('Altura', p.altura)}
+      ${bool('Frequenta Escola', p.frequenta_escola, p.turno_escola || '')}
+      ${campo('Responsável', p.responsavel)}
+      ${campo('Parentesco', p.parentesco)}
+      ${campo('Data de Avaliação', formatDate(p.data_avaliacao))}
+    `)}
+
+    ${sec('Anamnese', iconSVG('file'), `
+      ${campo('Diagnóstico', p.diagnostico, true)}
+      ${campo('Outro Diagnóstico', p.outro_diagnostico, true)}
+      ${campo('Quando teve o diagnóstico', p.quando_diagnostico, true)}
+      ${campo('Queixa Principal', p.queixa_principal, true)}
+      ${campo('Histórico', p.historico_paciente, true)}
+      ${campo('História do Parto/Gestação', p.historia_parto, true)}
+      ${campo('Inspeção', p.inspecao, true)}
+      ${campo('Primeiros Sinais (TEA)', p.primeiros_sinais, true)}
+      ${bool('Sofreu Acidente', p.sofreu_acidente, p.qual_acidente || '')}
+      ${bool('Acompanhamento com outros profissionais', p.acompanhamento_outros, p.quais_profissionais || '')}
+      ${bool('Usa Medicamento', p.uso_medicamento, p.qual_medicamento || '')}
+    `)}
+
+    ${sec('Aspectos Específicos', iconSVG('star'), `
+      ${campo('Suporte Laudado', p.suporte ? 'Suporte ' + p.suporte : '—')}
+      ${campo('Rotina', p.rotina, true)}
+      ${campo('Gosta de Brincar/Assistir', p.gosta_brincar, true)}
+      ${campo('Sono', p.sono)}
+      ${bool('Toma medicamento para dormir', p.toma_medicamento_sono)}
+      ${bool('Tem Hiperfoco', p.tem_hiperfoco)}
+      ${bool('Tem Atenção/Concentração', p.tem_atencao)}
+      ${bool('Lê e Escreve', p.le_escreve)}
+      ${bool('Seletividade Alimentar', p.seletividade_alimentar)}
+      ${bool('Alergia', p.tem_alergia, p.qual_alergia || '')}
+      ${bool('Sensibilidade', p.tem_sensibilidade, p.qual_sensibilidade || '')}
+      ${bool('Senso de Perigo', p.senso_perigo)}
+      ${campo('Comportamento em Casa', p.comportamento_casa, true)}
+      ${campo('Humor', p.humor)}
+      ${campo('Autonomia', p.autonomia)}
+      ${bool('Dificuldade com Espera', p.dificuldade_espera)}
+      ${bool('Aceita Comandos', p.aceita_comandos)}
+      ${bool('Aceita ser Contrariado', p.aceita_contrariado)}
+      ${bool('Acesso a Telas', p.acesso_telas)}
+    `)}
+
+    ${sec('Aspectos Sociais', iconSVG('users'), `
+      ${bool('Interação com outras crianças', p.interacao_criancas)}
+      ${campo('Comportamento na Escola', p.comportamento_escola, true)}
+      ${bool('Dificuldade com Ambientes Novos', p.dificuldade_ambientes_novos)}
+      ${campo('Comportamento fora de casa', p.comportamento_fora_casa)}
+      ${campo('Outros comportamentos', p.outros_comportamentos, true)}
+    `)}
+
+    ${sec('Aspectos Motores', iconSVG('move'), `
+      ${campo('Começou a andar', p.anos_comecar_andar)}
+      ${bool('Dificuldade na Marcha', p.dificuldade_marcha)}
+      ${bool('Sobe em Obstáculos (Coord. Ampla)', p.sobe_obstaculos)}
+      ${bool('Gosta de Pintar (Motric. Fina)', p.gosta_pintar)}
+      ${bool('Pinta dentro dos espaços (Espacial)', p.pinta_dentro_espacos)}
+      ${bool('Compreende Lateralidade', p.compreende_lateralidade)}
+      ${bool('Usa as Duas Mãos', p.usa_duas_maos)}
+      ${bool('Agitação Motora (Estereotipias)', p.agitacao_motora)}
+      ${bool('Senta Corretamente (Postural)', p.senta_corretamente)}
+      ${bool('Pula Obstáculos (Saltos)', p.pula_obstaculos)}
+      ${bool('Aceita Desafios (Autoconfiança)', p.aceita_desafios)}
+    `)}
+
+    ${p.observacoes_profissional ? sec('Observações do Profissional', iconSVG('edit'), `
+      <div class="detail-row full">
+        <div class="value" style="white-space:pre-line;font-size:13.5px;line-height:1.7">${p.observacoes_profissional}</div>
+      </div>
+    `) : ''}
+  `;
+}
+
+function iconSVG(name) {
+  const icons = {
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  };
+  return icons[name] || '';
+}
+
+// ══════════════════════════════════════════
+// FORMULÁRIO FICHA
+// ══════════════════════════════════════════
+function abrirFormFicha(paciente = null) {
+  editingId = paciente ? paciente.id : null;
+  document.getElementById('modal-ficha-title').textContent = editingId ? 'Editar Ficha — ' + paciente.nome : 'Nova Ficha de Avaliação';
+
+  const p = paciente || {};
+
+  document.getElementById('modal-ficha-body').innerHTML = `
+    <!-- IDENTIFICAÇÃO -->
+    <div class="ficha-section">
+      <div class="ficha-section-header">
+        ${iconSVG('user')}<h3>Identificação</h3>
+      </div>
+      <div class="form-grid form-grid-2" style="gap:14px">
+        <div class="form-group full">
+          <label class="form-label">Nome da Criança *</label>
+          <input class="form-input" id="f-nome" value="${p.nome||''}" placeholder="Nome completo">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data de Nascimento</label>
+          <input type="date" class="form-input" id="f-dn" value="${p.data_nascimento ? p.data_nascimento.split('T')[0] : ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sexo</label>
+          <div class="radio-group" id="f-sexo">
+            <label class="radio-opt ${p.sexo==='F'?'selected':''}"><input type="radio" name="sexo" value="F">Feminino</label>
+            <label class="radio-opt ${p.sexo==='M'?'selected':''}"><input type="radio" name="sexo" value="M">Masculino</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Idade</label>
+          <input class="form-input" id="f-idade" value="${p.idade||''}" placeholder="Ex: 6 anos">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Peso</label>
+          <input class="form-input" id="f-peso" value="${p.peso||''}" placeholder="Ex: 22kg">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Altura</label>
+          <input class="form-input" id="f-altura" value="${p.altura||''}" placeholder="Ex: 1,10m">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Frequenta Escola</label>
+          ${simNaoRadio('f-escola', p.frequenta_escola)}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Turno</label>
+          <div class="radio-group" id="f-turno">
+            <label class="radio-opt ${p.turno_escola==='matutino'?'selected':''}"><input type="radio" name="turno" value="matutino">Matutino</label>
+            <label class="radio-opt ${p.turno_escola==='vespertino'?'selected':''}"><input type="radio" name="turno" value="vespertino">Vespertino</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Responsável</label>
+          <input class="form-input" id="f-resp" value="${p.responsavel||''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Parentesco</label>
+          <input class="form-input" id="f-parent" value="${p.parentesco||''}" placeholder="Mãe, pai, avó...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Usuário/Prontuário</label>
+          <input class="form-input" id="f-usuario" value="${p.usuario||''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data de Avaliação</label>
+          <input type="date" class="form-input" id="f-dataav" value="${p.data_avaliacao ? p.data_avaliacao.split('T')[0] : ''}">
+        </div>
+      </div>
+    </div>
+
+    <!-- ANAMNESE -->
+    <div class="ficha-section">
+      <div class="ficha-section-header">${iconSVG('file')}<h3>Anamnese</h3></div>
+      <div class="form-grid form-grid-2" style="gap:14px">
+        <div class="form-group full">
+          <label class="form-label">Diagnóstico *</label>
+          <input class="form-input" id="f-diag" value="${p.diagnostico||''}" placeholder="CID / Diagnóstico principal">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Outro Diagnóstico Associado</label>
+          <input class="form-input" id="f-outrodiag" value="${p.outro_diagnostico||''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Quando teve o Diagnóstico</label>
+          <input class="form-input" id="f-quandodiag" value="${p.quando_diagnostico||''}" placeholder="Ex: 3 anos">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Queixa Principal (QP)</label>
+          <textarea class="form-textarea" id="f-qp" style="min-height:70px">${p.queixa_principal||''}</textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Histórico do Paciente</label>
+          <textarea class="form-textarea" id="f-hist">${p.historico_paciente||''}</textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">História do Parto, Gestação e Pós-Parto</label>
+          <textarea class="form-textarea" id="f-parto">${p.historia_parto||''}</textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Inspeção</label>
+          <textarea class="form-textarea" id="f-insp" style="min-height:70px">${p.inspecao||''}</textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Primeiros Sinais do Transtorno (TEA)</label>
+          <textarea class="form-textarea" id="f-sinais" style="min-height:70px">${p.primeiros_sinais||''}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sofreu Acidente na Infância?</label>
+          ${simNaoRadio('f-acidente', p.sofreu_acidente)}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qual Acidente?</label>
+          <input class="form-input" id="f-qualacidente" value="${p.qual_acidente||''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Acompanhamento com outros profissionais?</label>
+          ${simNaoRadio('f-acomp', p.acompanhamento_outros)}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Quais profissionais?</label>
+          <input class="form-input" id="f-profissionais" value="${p.quais_profissionais||''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Usa Medicamento?</label>
+          ${simNaoRadio('f-med', p.uso_medicamento)}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qual Medicamento?</label>
+          <input class="form-input" id="f-qualmed" value="${p.qual_medicamento||''}">
+        </div>
+      </div>
+    </div>
+
+    <!-- ASPECTOS ESPECÍFICOS -->
+    <div class="ficha-section">
+      <div class="ficha-section-header">${iconSVG('star')}<h3>Aspectos Específicos da Criança</h3></div>
+      <div class="form-grid form-grid-2" style="gap:14px">
+        <div class="form-group">
+          <label class="form-label">Suporte Laudado</label>
+          <div class="radio-group" id="f-suporte">
+            ${[1,2,3].map(n=>`<label class="radio-opt ${p.suporte==n?'selected':''}"><input type="radio" name="suporte" value="${n}">Suporte ${n}</label>`).join('')}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sono</label>
+          <div class="radio-group" id="f-sono">
+            ${['regular','ruim','medica'].map(v=>`<label class="radio-opt ${p.sono===v?'selected':''}"><input type="radio" name="sono" value="${v}">${v==='medica'?'Com medicamento':v.charAt(0).toUpperCase()+v.slice(1)}</label>`).join('')}
+          </div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Rotina</label>
+          <textarea class="form-textarea" id="f-rotina" style="min-height:70px">${p.rotina||''}</textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">O que gosta de brincar/assistir?</label>
+          <textarea class="form-textarea" id="f-brincar" style="min-height:70px">${p.gosta_brincar||''}</textarea>
+        </div>
+        ${simNaoField('f-hiperfoco', 'Tem Hiperfoco?', p.tem_hiperfoco)}
+        ${simNaoField('f-atencao', 'Tem Atenção/Concentração?', p.tem_atencao)}
+        ${simNaoField('f-leeescreve', 'Lê e Escreve?', p.le_escreve)}
+        ${simNaoField('f-selet', 'Seletividade Alimentar?', p.seletividade_alimentar)}
+        <div class="form-group">
+          <label class="form-label">Alergia?</label>
+          ${simNaoRadio('f-alergia', p.tem_alergia)}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qual Alergia?</label>
+          <input class="form-input" id="f-qualalergia" value="${p.qual_alergia||''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sensibilidade?</label>
+          ${simNaoRadio('f-sensib', p.tem_sensibilidade)}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qual Sensibilidade?</label>
+          <input class="form-input" id="f-qualsensib" value="${p.qual_sensibilidade||''}">
+        </div>
+        ${simNaoField('f-perigo', 'Tem Senso de Perigo?', p.senso_perigo)}
+        ${simNaoField('f-espera', 'Dificuldade com Espera?', p.dificuldade_espera)}
+        ${simNaoField('f-comandos', 'Aceita e Compreende Comandos?', p.aceita_comandos)}
+        ${simNaoField('f-contrariado', 'Aceita ser Contrariado?', p.aceita_contrariado)}
+        ${simNaoField('f-telas', 'Tem Acesso a Telas?', p.acesso_telas)}
+        <div class="form-group full">
+          <label class="form-label">Comportamento em Casa</label>
+          <textarea class="form-textarea" id="f-compcasa" style="min-height:70px">${p.comportamento_casa||''}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Humor</label>
+          <input class="form-input" id="f-humor" value="${p.humor||''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Autonomia</label>
+          <input class="form-input" id="f-autonomia" value="${p.autonomia||''}">
+        </div>
+      </div>
+    </div>
+
+    <!-- ASPECTOS SOCIAIS -->
+    <div class="ficha-section">
+      <div class="ficha-section-header">${iconSVG('users')}<h3>Aspectos Sociais</h3></div>
+      <div class="form-grid form-grid-2" style="gap:14px">
+        ${simNaoField('f-interacao', 'Tem Interação com outras Crianças?', p.interacao_criancas)}
+        ${simNaoField('f-ambnovos', 'Dificuldade com Ambientes Novos?', p.dificuldade_ambientes_novos)}
+        <div class="form-group full">
+          <label class="form-label">Comportamento na Escola</label>
+          <textarea class="form-textarea" id="f-compescola" style="min-height:70px">${p.comportamento_escola||''}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comportamento fora de casa</label>
+          <div class="radio-group" id="f-compfora">
+            ${['calmo','agitado','retraído'].map(v=>`<label class="radio-opt ${p.comportamento_fora_casa===v?'selected':''}"><input type="radio" name="compfora" value="${v}">${v.charAt(0).toUpperCase()+v.slice(1)}</label>`).join('')}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Outros comportamentos</label>
+          <input class="form-input" id="f-outroscomp" value="${p.outros_comportamentos||''}">
+        </div>
+      </div>
+    </div>
+
+    <!-- ASPECTOS MOTORES -->
+    <div class="ficha-section">
+      <div class="ficha-section-header">${iconSVG('move')}<h3>Aspectos Motores</h3></div>
+      <div class="form-grid form-grid-2" style="gap:14px">
+        <div class="form-group">
+          <label class="form-label">Quantos anos começou a andar?</label>
+          <input class="form-input" id="f-andar" value="${p.anos_comecar_andar||''}" placeholder="Ex: 1 ano e 2 meses">
+        </div>
+        ${simNaoField('f-marcha', 'Dificuldade com a Marcha (Equilíbrio)?', p.dificuldade_marcha)}
+        ${simNaoField('f-obstaculos', 'Sobe em Obstáculos (Coord. Motora Ampla)?', p.sobe_obstaculos)}
+        ${simNaoField('f-pintar', 'Gosta de Pintar (Motricidade Fina)?', p.gosta_pintar)}
+        ${simNaoField('f-espacos', 'Pinta dentro dos Espaços (Noção Espacial)?', p.pinta_dentro_espacos)}
+        ${simNaoField('f-lateral', 'Compreende Direito e Esquerdo (Lateralidade)?', p.compreende_lateralidade)}
+        ${simNaoField('f-duasmaos', 'Usa as Duas Mãos para Manusear Objetos?', p.usa_duas_maos)}
+        ${simNaoField('f-agitacao', 'Possui Agitação Motora (Estereotipias)?', p.agitacao_motora)}
+        ${simNaoField('f-postural', 'Senta de Forma Correta (Postural)?', p.senta_corretamente)}
+        ${simNaoField('f-pula', 'Pula Obstáculos (Saltos)?', p.pula_obstaculos)}
+        ${simNaoField('f-desafios', 'Aceita Desafios (Autoconfiança)?', p.aceita_desafios)}
+      </div>
+    </div>
+
+    <!-- OBSERVAÇÕES -->
+    <div class="ficha-section">
+      <div class="ficha-section-header">${iconSVG('edit')}<h3>Observações do Profissional</h3></div>
+      <div class="form-group">
+        <textarea class="form-textarea" id="f-obs" style="min-height:130px" placeholder="Observações clínicas, impressões gerais, condutas...">${p.observacoes_profissional||''}</textarea>
+      </div>
+    </div>
+  `;
+
+  // Inicializar radio-opts
+  document.querySelectorAll('.radio-opt input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      inp.closest('.radio-group').querySelectorAll('.radio-opt').forEach(el => el.classList.remove('selected'));
+      inp.closest('.radio-opt').classList.add('selected');
+    });
+  });
+
+  openModal('nova-ficha');
+}
+
+function simNaoRadio(id, val) {
+  return `<div class="radio-group" id="${id}">
+    <label class="radio-opt ${val===true?'selected':''}"><input type="radio" name="${id}" value="true">Sim</label>
+    <label class="radio-opt ${val===false?'selected':''}"><input type="radio" name="${id}" value="false">Não</label>
+  </div>`;
+}
+
+function simNaoField(id, label, val) {
+  return `<div class="form-group">
+    <label class="form-label">${label}</label>
+    ${simNaoRadio(id, val)}
+  </div>`;
+}
+
+function getRadioValue(name) {
+  const el = document.querySelector(`[name="${name}"]:checked`);
+  if (!el) return null;
+  if (el.value === 'true') return true;
+  if (el.value === 'false') return false;
+  const n = parseInt(el.value);
+  return isNaN(n) ? el.value : n;
+}
+
+function getVal(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() || null : null;
+}
+
+async function salvarPaciente() {
+  const nome = getVal('f-nome');
+  if (!nome) { toast('Nome é obrigatório', 'error'); return; }
+
+  const data = {
+    nome,
+    data_nascimento: getVal('f-dn'),
+    sexo: getRadioValue('sexo'),
+    idade: getVal('f-idade'),
+    peso: getVal('f-peso'),
+    altura: getVal('f-altura'),
+    frequenta_escola: getRadioValue('f-escola'),
+    turno_escola: getRadioValue('turno'),
+    responsavel: getVal('f-resp'),
+    parentesco: getVal('f-parent'),
+    usuario: getVal('f-usuario'),
+    data_avaliacao: getVal('f-dataav'),
+    diagnostico: getVal('f-diag'),
+    outro_diagnostico: getVal('f-outrodiag'),
+    quando_diagnostico: getVal('f-quandodiag'),
+    queixa_principal: getVal('f-qp'),
+    historico_paciente: getVal('f-hist'),
+    historia_parto: getVal('f-parto'),
+    inspecao: getVal('f-insp'),
+    primeiros_sinais: getVal('f-sinais'),
+    sofreu_acidente: getRadioValue('f-acidente'),
+    qual_acidente: getVal('f-qualacidente'),
+    acompanhamento_outros: getRadioValue('f-acomp'),
+    quais_profissionais: getVal('f-profissionais'),
+    uso_medicamento: getRadioValue('f-med'),
+    qual_medicamento: getVal('f-qualmed'),
+    suporte: getRadioValue('suporte'),
+    rotina: getVal('f-rotina'),
+    gosta_brincar: getVal('f-brincar'),
+    sono: getRadioValue('sono'),
+    tem_hiperfoco: getRadioValue('f-hiperfoco'),
+    tem_atencao: getRadioValue('f-atencao'),
+    le_escreve: getRadioValue('f-leeescreve'),
+    seletividade_alimentar: getRadioValue('f-selet'),
+    tem_alergia: getRadioValue('f-alergia'),
+    qual_alergia: getVal('f-qualalergia'),
+    tem_sensibilidade: getRadioValue('f-sensib'),
+    qual_sensibilidade: getVal('f-qualsensib'),
+    senso_perigo: getRadioValue('f-perigo'),
+    comportamento_casa: getVal('f-compcasa'),
+    humor: getVal('f-humor'),
+    autonomia: getVal('f-autonomia'),
+    dificuldade_espera: getRadioValue('f-espera'),
+    aceita_comandos: getRadioValue('f-comandos'),
+    aceita_contrariado: getRadioValue('f-contrariado'),
+    acesso_telas: getRadioValue('f-telas'),
+    interacao_criancas: getRadioValue('f-interacao'),
+    comportamento_escola: getVal('f-compescola'),
+    dificuldade_ambientes_novos: getRadioValue('f-ambnovos'),
+    comportamento_fora_casa: getRadioValue('compfora'),
+    outros_comportamentos: getVal('f-outroscomp'),
+    anos_comecar_andar: getVal('f-andar'),
+    dificuldade_marcha: getRadioValue('f-marcha'),
+    sobe_obstaculos: getRadioValue('f-obstaculos'),
+    gosta_pintar: getRadioValue('f-pintar'),
+    pinta_dentro_espacos: getRadioValue('f-espacos'),
+    compreende_lateralidade: getRadioValue('f-lateral'),
+    usa_duas_maos: getRadioValue('f-duasmaos'),
+    agitacao_motora: getRadioValue('f-agitacao'),
+    senta_corretamente: getRadioValue('f-postural'),
+    pula_obstaculos: getRadioValue('f-pula'),
+    aceita_desafios: getRadioValue('f-desafios'),
+    observacoes_profissional: getVal('f-obs'),
+  };
+
+  const btn = document.getElementById('btn-salvar');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  try {
+    if (editingId) {
+      await apiFetch('/pacientes/' + editingId, { method: 'PUT', body: JSON.stringify(data) });
+      toast('Ficha atualizada com sucesso!');
+    } else {
+      await apiFetch('/pacientes', { method: 'POST', body: JSON.stringify(data) });
+      toast('Ficha criada com sucesso!');
+    }
+    closeModal('modal-ficha');
+    if (currentPage === 'pacientes') renderPacientes();
+    if (currentPage === 'dashboard') renderDashboard();
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = '💾 Salvar Ficha';
+  }
+}
+
+// ══════════════════════════════════════════
+// SESSÕES PAGE
+// ══════════════════════════════════════════
+async function renderSessoes() {
+  const el = document.getElementById('content');
+  el.innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+      <button class="btn btn-primary" onclick="abrirModalSessao()">+ Nova Sessão</button>
+    </div>
+    <div id="sessoes-list"><div class="loading"><div class="spinner"></div></div></div>
+  `;
+  try {
+    pacientes = await apiFetch('/pacientes');
+    if (pacientes.length === 0) {
+      document.getElementById('sessoes-list').innerHTML = '<div class="empty-state"><p>Cadastre pacientes primeiro</p></div>';
+      return;
+    }
+    // Mostrar sessões do primeiro paciente como exemplo
+    const sessoes = await apiFetch('/pacientes/' + pacientes[0].id + '/sessoes');
+    document.getElementById('sessoes-list').innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <div class="section-title">Sessões — ${pacientes[0].nome}</div>
+        </div>
+        ${sessoes.length === 0
+          ? '<div class="empty-state"><p>Nenhuma sessão registrada</p></div>'
+          : sessoes.map(s => `<div class="sessao-item">
+              <div class="sessao-date">${formatDate(s.data_sessao)} — ${s.tipo_sessao} — ${s.duracao_minutos}min</div>
+              ${s.evolucao ? `<div class="sessao-evolucao">${s.evolucao}</div>` : ''}
+            </div>`).join('')
+        }
+      </div>
+      <p style="margin-top:12px;font-size:13px;color:var(--muted);text-align:center">
+        Acesse o perfil completo de cada paciente para gerenciar suas sessões individuais.
+      </p>
+    `;
+  } catch (e) {}
+}
+
+async function abrirModalSessao(pacienteId = null) {
+  pacientes = await apiFetch('/pacientes');
+  const sel = document.getElementById('sessao-paciente');
+  sel.innerHTML = pacientes.map(p => `<option value="${p.id}" ${p.id==pacienteId?'selected':''}>${p.nome}</option>`).join('');
+  document.getElementById('sessao-data').value = new Date().toISOString().split('T')[0];
+  openModal('sessao');
+}
+
+async function salvarSessao() {
+  const data = {
+    paciente_id: document.getElementById('sessao-paciente').value,
+    data_sessao: document.getElementById('sessao-data').value,
+    duracao_minutos: document.getElementById('sessao-duracao').value,
+    tipo_sessao: document.getElementById('sessao-tipo').value,
+    atividades: document.getElementById('sessao-atividades').value,
+    evolucao: document.getElementById('sessao-evolucao').value,
+    comportamento: document.getElementById('sessao-comportamento').value,
+    objetivos_proxima: document.getElementById('sessao-proxima').value,
+    profissional: document.getElementById('sessao-profissional').value,
+  };
+  try {
+    await apiFetch('/sessoes', { method: 'POST', body: JSON.stringify(data) });
+    toast('Sessão registrada!');
+    closeModal('modal-sessao');
+  } catch (e) {}
+}
+
+async function deletarSessao(id, pacId) {
+  if (!confirm('Remover esta sessão?')) return;
+  await apiFetch('/sessoes/' + id, { method: 'DELETE' });
+  toast('Sessão removida');
+  verPaciente(pacId);
+}
+
+// ══════════════════════════════════════════
+// DEVOLUTIVAS PAGE
+// ══════════════════════════════════════════
+async function renderDevolutivas() {
+  document.getElementById('content').innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+      <button class="btn btn-primary" onclick="abrirModalDevolutiva()">+ Registrar Devolutiva</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="section-title">Devolutivas e Relatórios</div>
+      </div>
+      <p style="color:var(--muted);font-size:13px">
+        Acesse o perfil de cada paciente para visualizar e registrar devolutivas. As devolutivas são realizadas a cada 3 meses e os relatórios a cada 6 meses.
+      </p>
+    </div>
+  `;
+}
+
+async function abrirModalDevolutiva(pacienteId = null) {
+  pacientes = await apiFetch('/pacientes');
+  const sel = document.getElementById('dev-paciente');
+  sel.innerHTML = pacientes.map(p => `<option value="${p.id}" ${p.id==pacienteId?'selected':''}>${p.nome}</option>`).join('');
+  document.getElementById('dev-data').value = new Date().toISOString().split('T')[0];
+  openModal('devolutiva');
+}
+
+async function salvarDevolutiva() {
+  const data = {
+    paciente_id: document.getElementById('dev-paciente').value,
+    data_devolutiva: document.getElementById('dev-data').value,
+    tipo: document.getElementById('dev-tipo').value,
+    conteudo: document.getElementById('dev-conteudo').value,
+    profissional: document.getElementById('dev-profissional').value,
+  };
+  try {
+    await apiFetch('/devolutivas', { method: 'POST', body: JSON.stringify(data) });
+    toast('Devolutiva registrada!');
+    closeModal('modal-devolutiva');
+  } catch (e) {}
+}
+
+// ══════════════════════════════════════════
+// INICIALIZAÇÃO
+// ══════════════════════════════════════════
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Fechar modal ao clicar fora
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      const id = this.id;
+      if (id !== 'modal-ficha') this.classList.remove('open');
+    }
+  });
+});
+
+// Iniciar na dashboard
+renderDashboard();
+</script>
+</body>
+</html>
