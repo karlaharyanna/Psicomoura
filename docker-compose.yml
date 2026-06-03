@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: psicomoura-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: psicomotricidade
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - psicomoura_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d psicomotricidade"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: psicomoura-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: psicomotricidade
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      PORT: 3001
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:3001:3001"
+
+volumes:
+  psicomoura_postgres_data:

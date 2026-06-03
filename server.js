@@ -11,6 +11,7 @@ const express = require("express");
 const { Pool } = require("pg");
 const cors = require("cors");
 const bodyParser = require("body-parser");
+const path = require("path");
 require("dotenv").config();
 
 const app = express();
@@ -192,7 +193,7 @@ app.post("/api/pacientes", async (req, res) => {
         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,
         $21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,
         $39,$40,$41,$42,$43,$44,$45,$46,$47,$48,$49,$50,$51,$52,$53,$54,$55,$56,
-        $57,$58,$59,$60,$61,$62,$63
+        $57,$58,$59,$60,$61,$62,$63,$64
       ) RETURNING *`,
       [
         d.nome, d.data_nascimento, d.sexo, d.idade, d.peso, d.altura,
@@ -201,7 +202,7 @@ app.post("/api/pacientes", async (req, res) => {
         d.historico_paciente, d.historia_parto, d.inspecao, d.primeiros_sinais,
         d.sofreu_acidente, d.qual_acidente, d.acompanhamento_outros, d.quais_profissionais,
         d.uso_medicamento, d.qual_medicamento,
-        d.suporte, d.rotina, d.gosta_brincar, d.sono, d.toma_medicamento_sono,
+        d.suporte, d.rotina, d.gosta_brincar, d.sono, d.toma_medicamento_sono ?? d.sono === "medica",
         d.tem_hiperfoco, d.tem_atencao, d.le_escreve, d.seletividade_alimentar,
         d.tem_alergia, d.qual_alergia, d.tem_sensibilidade, d.qual_sensibilidade,
         d.senso_perigo, d.comportamento_casa, d.humor, d.autonomia,
@@ -251,7 +252,7 @@ app.put("/api/pacientes/:id", async (req, res) => {
         d.historico_paciente, d.historia_parto, d.inspecao, d.primeiros_sinais,
         d.sofreu_acidente, d.qual_acidente, d.acompanhamento_outros, d.quais_profissionais,
         d.uso_medicamento, d.qual_medicamento,
-        d.suporte, d.rotina, d.gosta_brincar, d.sono, d.toma_medicamento_sono,
+        d.suporte, d.rotina, d.gosta_brincar, d.sono, d.toma_medicamento_sono ?? d.sono === "medica",
         d.tem_hiperfoco, d.tem_atencao, d.le_escreve, d.seletividade_alimentar,
         d.tem_alergia, d.qual_alergia, d.tem_sensibilidade, d.qual_sensibilidade,
         d.senso_perigo, d.comportamento_casa, d.humor, d.autonomia,
@@ -383,9 +384,15 @@ app.get("/api/dashboard", async (req, res) => {
 
 // ── START ───────────────────────────────────────────────────
 const PORT = process.env.PORT || 3001;
+const HOST = process.env.HOST || "127.0.0.1";
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
 initDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`[SERVER] Rodando em http://localhost:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`[SERVER] Rodando em http://${HOST}:${PORT}`);
     console.log(`[DB] Conectado a ${process.env.DB_NAME || "psicomotricidade"}`);
   });
 });

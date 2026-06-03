@@ -693,7 +693,7 @@ body {
     <div class="topbar">
       <div class="topbar-title" id="topbar-title">Dashboard</div>
       <div class="topbar-actions" id="topbar-actions">
-        <button class="btn btn-primary" onclick="openModal('nova-ficha')">
+        <button class="btn btn-primary" onclick="abrirFormFicha()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Nova Ficha
         </button>
@@ -851,7 +851,7 @@ body {
 // ══════════════════════════════════════════
 // CONFIGURAÇÃO
 // ══════════════════════════════════════════
-const API = 'http://localhost:3001/api';
+const API = '/api';
 
 let currentPage = 'dashboard';
 let editingId = null;
@@ -1026,7 +1026,7 @@ async function renderPacientes(search = '') {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input class="search-input" id="search-pac" placeholder="Buscar paciente..." oninput="renderPacientes(this.value)" value="${search}">
       </div>
-      <button class="btn btn-primary" onclick="openModal('nova-ficha');abrirFormFicha()">
+      <button class="btn btn-primary" onclick="abrirFormFicha()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Nova Ficha
       </button>
@@ -1257,6 +1257,9 @@ function iconSVG(name) {
 function abrirFormFicha(paciente = null) {
   editingId = paciente ? paciente.id : null;
   document.getElementById('modal-ficha-title').textContent = editingId ? 'Editar Ficha — ' + paciente.nome : 'Nova Ficha de Avaliação';
+  const btnSalvar = document.getElementById('btn-salvar');
+  btnSalvar.disabled = false;
+  btnSalvar.innerHTML = '💾 Salvar Ficha';
 
   const p = paciente || {};
 
@@ -1512,7 +1515,7 @@ function abrirFormFicha(paciente = null) {
     });
   });
 
-  openModal('nova-ficha');
+  openModal('ficha');
 }
 
 function simNaoRadio(id, val) {
@@ -1541,6 +1544,16 @@ function getRadioValue(name) {
 function getVal(id) {
   const el = document.getElementById(id);
   return el ? el.value.trim() || null : null;
+}
+
+async function refreshCurrentPage() {
+  const pages = {
+    dashboard: renderDashboard,
+    pacientes: renderPacientes,
+    sessoes: renderSessoes,
+    devolutivas: renderDevolutivas
+  };
+  if (pages[currentPage]) await pages[currentPage]();
 }
 
 async function salvarPaciente() {
@@ -1626,8 +1639,9 @@ async function salvarPaciente() {
       toast('Ficha criada com sucesso!');
     }
     closeModal('modal-ficha');
-    if (currentPage === 'pacientes') renderPacientes();
-    if (currentPage === 'dashboard') renderDashboard();
+    btn.disabled = false;
+    btn.innerHTML = '💾 Salvar Ficha';
+    await refreshCurrentPage();
   } catch (e) {
     btn.disabled = false;
     btn.innerHTML = '💾 Salvar Ficha';
@@ -1697,6 +1711,12 @@ async function salvarSessao() {
     await apiFetch('/sessoes', { method: 'POST', body: JSON.stringify(data) });
     toast('Sessão registrada!');
     closeModal('modal-sessao');
+    await refreshCurrentPage();
+    if (document.getElementById('modal-paciente').classList.contains('open')) {
+      await verPaciente(data.paciente_id);
+      const tab = document.querySelector('#pac-tabs .tab-btn:nth-child(2)');
+      if (tab) showTab('sessoes', tab);
+    }
   } catch (e) {}
 }
 
@@ -1746,6 +1766,12 @@ async function salvarDevolutiva() {
     await apiFetch('/devolutivas', { method: 'POST', body: JSON.stringify(data) });
     toast('Devolutiva registrada!');
     closeModal('modal-devolutiva');
+    await refreshCurrentPage();
+    if (document.getElementById('modal-paciente').classList.contains('open')) {
+      await verPaciente(data.paciente_id);
+      const tab = document.querySelector('#pac-tabs .tab-btn:nth-child(3)');
+      if (tab) showTab('devolutivas', tab);
+    }
   } catch (e) {}
 }
 
